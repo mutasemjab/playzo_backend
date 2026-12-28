@@ -23,6 +23,16 @@ return new class extends Migration
             $table->timestamps();
         });
 
+         DB::table('admins')->insert(
+            [
+                'name' => "Admin",
+                'username' => "admin",
+                'email' => "admin@demo.com",
+                'password' => bcrypt('admin'), // password
+                'is_super' => true, // all access
+            ]
+        );
+
     }
 
     /**
