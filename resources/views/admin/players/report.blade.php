@@ -9,7 +9,7 @@
 @if($player)
 <div class="card p-3 mb-3">
     <div class="d-flex flex-wrap align-items-center gap-3">
-        <strong class="fs-5"><bdi>{{ $player->name }}</bdi></strong><bdi>{{ $player->email }}</bdi><span>{{ $player->country }}</span>
+        <strong class="fs-5"><bdi>{{ $player->name }}</bdi></strong><bdi>{{ $player->email }}</bdi><bdi dir="ltr">{{ $player->phone }}</bdi><span>{{ $player->country }}</span>
         <span>{{ __('activity.joined') }} <bdi>{{ $player->created_at?->format('Y-m-d') }}</bdi></span>
         <bdi>{{ number_format($player->xp) }} XP</bdi>
     </div>

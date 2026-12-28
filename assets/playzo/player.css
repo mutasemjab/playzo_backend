@@ -491,3 +491,15 @@ select {
 header nav{overflow-x:auto;scrollbar-width:none;white-space:nowrap}
 header nav button{flex-shrink:0}
 @media(max-width:720px){.logo img{width:30px;height:30px}header nav{max-width:100%}}
+.phone-line{display:flex;align-items:center;direction:ltr;gap:8px;position:relative;margin:12px 0}
+.phone-line input[type=tel]{min-width:0;flex:1;margin:0}
+.phone-line summary{border:1px solid #ffffff30;background:#221e36;padding:12px;border-radius:13px;cursor:pointer;white-space:nowrap;color:#c2fc58;list-style:none}
+.country-menu{position:absolute;z-index:5;inset-inline:0;top:100%;padding:10px;background:#171625;border-radius:15px;border:1px solid #514568;direction:rtl;box-shadow:0 15px 35px #06061290}
+.country-options{max-height:min(30vh,220px);overflow:auto}
+#sheet .country-options button{display:flex;justify-content:space-between;width:100%;padding:9px;background:none;color:white;margin:0}
+#sheet .country-options button:hover{background:#363359}
+.country-options bdi{direction:ltr;color:#c2fc58}
+#sheet .otp-entry{font:bold 28px Outfit,sans-serif;letter-spacing:10px;text-align:center}
+.phone-line summary img,.country-options img{vertical-align:middle;border-radius:3px;object-fit:cover}
+#sheet .country-options button{align-items:center;gap:10px;justify-content:flex-start}
+#sheet .country-options bdi{margin-inline-start:auto}

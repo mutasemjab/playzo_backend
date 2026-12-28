@@ -46,8 +46,8 @@ class PlayerActivityTest extends TestCase
 
     public function test_seed_is_repeatable_and_respects_editor_decisions(): void
     {
-        $this->assertDatabaseCount('games', 57);
-        $this->getJson('/api/v1/originals')->assertOk()->assertJsonCount(7, 'data');
+        $this->assertDatabaseCount('games', 77);
+        $this->getJson('/api/v1/originals?per_page=30')->assertOk()->assertJsonCount(27, 'data');
         foreach (Game::originals()->get() as $game) {
             $this->get('/'.$game->url.'?lang=en')->assertOk()->assertSee('data-game="'.$game->originalSlug().'"', false);
             $this->assertFileExists(base_path($game->cover));
@@ -55,8 +55,8 @@ class PlayerActivityTest extends TestCase
         $game = Game::originals()->first();
         $game->update(['status' => 'archived']);
         $this->seed(PlayzoCatalogSeeder::class);
-        $this->assertDatabaseCount('games', 57);
-        $this->getJson('/api/v1/originals')->assertJsonCount(6, 'data');
+        $this->assertDatabaseCount('games', 77);
+        $this->getJson('/api/v1/originals?per_page=30')->assertJsonCount(26, 'data');
         $this->get('/'.$game->url)->assertNotFound();
         $this->get('/originals/unknown')->assertNotFound();
     }
@@ -167,7 +167,7 @@ class PlayerActivityTest extends TestCase
     {
         $game = Game::where('catalog_key', 'like', 'mento-%')->first();
         $this->getJson('/api/v1/games/'.$game->id)->assertJsonPath('data.score_mode', 'time_only');
-        $this->assertEquals(7, Game::scorable()->count());
+        $this->assertEquals(27, Game::scorable()->count());
         $id = $this->start(User::factory()->create(), $game);
         $this->travel(25)->seconds();
         $this->postJson('/api/v1/sessions/'.$id.'/finish', ['score' => 40])->assertUnprocessable();

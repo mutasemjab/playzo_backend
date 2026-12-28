@@ -6,11 +6,15 @@ use App\Http\Controllers\Api\DeveloperController;
 use App\Http\Controllers\Api\DiscoveryController;
 use App\Http\Controllers\Api\PlayController;
 use App\Http\Controllers\Api\ShareController;
+use App\Http\Controllers\Api\VerificationController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function () {
-    Route::post('register', [AccountController::class, 'register'])->middleware('throttle:6,1');
-    Route::post('login', [AccountController::class, 'login'])->middleware('throttle:6,1');
+    Route::post('auth/code', [VerificationController::class, 'send'])->middleware('throttle:otp-send');
+    Route::post('auth/verify', [VerificationController::class, 'verify'])->middleware('throttle:otp-check');
+    Route::post('password/reset', [AccountController::class, 'resetPassword'])->middleware('throttle:6,1,reset');
+    Route::post('register', [AccountController::class, 'register'])->middleware('throttle:6,1,register');
+    Route::post('login', [AccountController::class, 'login'])->middleware('throttle:6,1,login');
     Route::get('categories', [DiscoveryController::class, 'categories']);
     foreach (['feed', 'trending', 'everyone', 'originals'] as $mode) {
         Route::get($mode, [DiscoveryController::class, 'feed'])->defaults('mode', $mode);

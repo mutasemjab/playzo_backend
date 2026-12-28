@@ -9,6 +9,26 @@ const palette = [
  ['2f2589','ba47ff','51eada'], ['361185','ef4086','53fce2'], ['035ca5','2eecff','ffbd68']
 ];
 const icons = {
+ twins:'M-40 -25H-5V24H-40ZM12 -35H44V16H12Z',
+ maze:'M-43 36V-38H39V0H-8V36H42M-19 -38V-14',
+ glow:'M0 -47V-26M-17 -36A40 40 0 1 0 17 -36',
+ wire:'M-44 0H-20V-30H20V27H40M-34 -11L-45 0L-34 11',
+ basket:'M-43 -12H43L30 32H-30ZM-22 -12L0 -40L22 -12',
+ order:'M-42 30V15M-15 30V-5M12 30V-20M39 30V-36',
+ pulse:'M-46 1H-27L-14 -32L7 37L20 1H44',
+ lanes:'M-44 37L-26 -39M44 37L26 -39M0 -35V-17M0 5V30',
+ spark:'M0 -45L14 -16L45 -9L23 13L27 41L0 27L-28 41L-24 13L-45 -9L-14 -16Z',
+ mirror:'M0 -45V45M-19 -31L-45 20H-19ZM19 -31L45 20H19Z',
+ trail:'M-42 33V-27H0V33H39V-27M28 -16L39 -27L49 -16',
+ reflex:'M-36 4A36 36 0 1 0 36 4A36 36 0 1 0 -36 4M-13 -47H13M0 3L16 -14',
+ catcher:'M-40 -18L-24 -38H24L40 -18L0 19ZM-40 -18H40M-33 36H33',
+ slide:'M-38 -38H-8V-8H-38ZM8 -38H38V-8H8ZM-38 8H-8V38H-38Z',
+ vault:'M-34 -4H34V36H-34ZM-22 -4V-20A22 22 0 0 1 22 -20V-4M0 12V21',
+ slices:'M0 -42A42 42 0 1 0 42 0H0ZM15 -41L41 -15H15Z',
+ balance:'M0 -35V35M-36 -23H36M-25 35H25M-36 -23L-49 11H-20ZM36 -23L20 11H49Z',
+ shapes:'M-41 -14A17 17 0 1 0 -7 -14A17 17 0 1 0 -41 -14M13 -31H43V-2H13ZM-14 35L6 9L24 35Z',
+ cups:'M-34 26L-22 -34H22L34 26ZM-44 37H44M-8 -15H8',
+ words:'M-45 31L-22 -32L0 31M-37 9H-8M14 -30H30Q53 -8 26 0Q53 9 30 31H14Z',
  quiz:'M-32 -19 C-27 -63 35 -63 35 -20 C35 8 0 0 0 23 M0 52v1',
  logic:'M-39 -1 L-10 28 L43 -32',
  math:'M-43 0H43 M0 -43V43',
@@ -30,8 +50,9 @@ const icons = {
 };
 const games = Object.entries(json('assets/playzo/originals/games.json')).map(([slug,game])=>({slug,...game}));
 games.push(...json('resources/playzo/embeds.json'));
-games.forEach((game,i)=>{
- const [bg,light,accent] = game.color ? [game.color,game.end,['fef070','93ffe0','ffd763','96ebff','eeff89','ff9c7b','98eeff'][i]] : palette[(i*7)%palette.length];
+games.forEach((game,index)=>{
+ const i=game.color ? index : index - games.filter(item=>item.color).length + 7;
+ const [bg,light,accent] = game.color ? [game.color,game.end,['fef070','93ffe0','ffd763','96ebff','eeff89','ff9c7b','98eeff'][i%7]] : palette[(i*7)%palette.length];
  const type=game.color?game.slug:({
    arcade:['arcade','space','aim','play','blocks'],puzzle:['puzzle','memory','quiz','blocks','math'],
    racing:['racing','space','racing'],physics:['ball','physics','blocks'],sports:['sports','aim','ball'],strategy:['strategy','logic']

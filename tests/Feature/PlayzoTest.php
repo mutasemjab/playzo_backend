@@ -79,7 +79,11 @@ class PlayzoTest extends TestCase
     public function test_bearer_auth_and_streak(): void
     {
         $credentials = ['email' => 'test@example.org', 'password' => 'testaccount'];
-        $token = $this->postJson('/api/v1/register', ['name' => 'Player'] + $credentials)
+        $request = ['email' => $credentials['email'], 'purpose' => 'register'];
+        $this->postJson('/api/v1/auth/code', $request)->assertAccepted();
+        $ticket = $this->postJson('/api/v1/auth/verify', $request + ['code' => '1111'])->assertOk()->json('ticket');
+        $credentials['phone'] = '+962791234567';
+        $token = $this->postJson('/api/v1/register', ['name' => 'Player', 'ticket' => $ticket] + $credentials)
             ->assertCreated()->assertJsonPath('data.streak', 1)->json('token');
         $this->withToken($token)->getJson('/api/v1/me')->assertOk()->assertJsonPath('data.streak', 1);
         $this->travel(1)->day();

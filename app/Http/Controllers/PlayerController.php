@@ -39,6 +39,7 @@ class PlayerController extends Controller
             '__GAME__' => $game, '__LANG__' => $lang,
             '__ASSETS__' => asset('assets/playzo/originals'),
         ]);
+        $html = str_replace(['.js"', '.css"'], ['.js?v=3"', '.css?v=3"'], $html);
         $ancestors = app()->environment('local') ? "'self' http://localhost:* http://127.0.0.1:*" : "'self'";
 
         return response($html)->header('Content-Security-Policy', "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; frame-ancestors $ancestors");

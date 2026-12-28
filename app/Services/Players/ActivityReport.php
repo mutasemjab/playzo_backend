@@ -31,10 +31,11 @@ class ActivityReport
 
         return DB::table('users as u')
             ->leftJoinSub($totals, 't', 't.user_id', '=', 'u.id')
-            ->select('u.id', 'u.name', 'u.email', 'u.country', 'u.created_at', 'u.last_visit', 'u.xp',
+            ->select('u.id', 'u.name', 'u.email', 'u.phone', 'u.country', 'u.created_at', 'u.last_visit', 'u.xp',
                 't.games', 't.rounds', 't.duration', 't.last_play')
             ->when(filled($search), fn ($q) => $q->where(fn ($q) => $q
                 ->where('u.name', 'like', '%'.$search.'%')->orWhere('u.email', 'like', '%'.$search.'%')
+                ->orWhere('u.phone', 'like', '%'.$search.'%')
                 ->orWhere('u.id', ctype_digit($search) ? (int) $search : 0)))
             ->when($country, fn ($q) => $q->where('u.country', strtoupper($country)))
             ->orderByDesc('u.id')->paginate(25)->withQueryString();

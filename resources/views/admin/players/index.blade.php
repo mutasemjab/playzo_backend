@@ -22,7 +22,7 @@
 @forelse($players as $row)
 <tr>
     <td><a href="{{ route('admin.players.show', $row->id) }}" class="fw-bold"><bdi>{{ $row->name }}</bdi></a> <small class="text-muted">#{{ $row->id }}</small>
-        <div dir="ltr" class="small text-muted">{{ $row->email }}</div></td>
+        <div dir="ltr" class="small text-muted">{{ $row->email }}</div><bdi class="small" dir="ltr">{{ $row->phone }}</bdi></td>
     <td>{{ $row->country ?? '—' }}</td><td><bdi>{{ substr($row->created_at,0,10) }}</bdi></td>
     <td><bdi>{{ $row->last_play ?? '—' }}</bdi></td>
     <td>{{ $row->games ?? 0 }}</td><td>{{ $row->rounds ?? 0 }}</td>

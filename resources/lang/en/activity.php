@@ -12,7 +12,7 @@ return [
     'rounds' => 'Rounds',
     'duration' => 'Total time',
     'average' => 'Avg. round',
-    'search' => 'Name, email or player ID',
+    'search' => 'Name, email, phone or player ID',
     'show' => 'Activity',
     'filter' => 'Apply',
     'from' => 'From',

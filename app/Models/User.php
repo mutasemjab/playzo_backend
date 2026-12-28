@@ -10,11 +10,11 @@ class User extends Authenticatable
 {
     use HasApiTokens, HasFactory;
 
-    protected $fillable = ['name', 'email', 'password', 'country'];
+    protected $fillable = ['name', 'email', 'password', 'country', 'phone', 'email_verified_at'];
 
-    protected $hidden = ['password', 'remember_token'];
+    protected $hidden = ['password', 'remember_token', 'phone', 'email_verified_at'];
 
-    protected $casts = ['last_visit' => 'date'];
+    protected $casts = ['last_visit' => 'date', 'email_verified_at' => 'datetime'];
 
     public function categories()
     {

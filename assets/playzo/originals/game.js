@@ -5,6 +5,26 @@
   const say = (ar, english) => en ? english : ar;
   const kind = document.body.dataset.game;
   const accents = {
+    twins: ['#284aa8', '#49efd2'],
+    maze: ['#ef405d', '#ffc661'],
+    glow: ['#6826de', '#ff70f3'],
+    wire: ['#0f628c', '#8afa61'],
+    basket: ['#c83570', '#ffbd45'],
+    order: ['#2948df', '#2ee5fc'],
+    pulse: ['#710bc0', '#fc69c6'],
+    lanes: ['#156391', '#8b93ff'],
+    spark: ['#dd4063', '#ff8755'],
+    mirror: ['#2b5388', '#14dabb'],
+    trail: ['#284aa8', '#49efd2'],
+    reflex: ['#ef405d', '#ffc661'],
+    catcher: ['#6826de', '#ff70f3'],
+    slide: ['#0f628c', '#8afa61'],
+    vault: ['#c83570', '#ffbd45'],
+    slices: ['#2948df', '#2ee5fc'],
+    balance: ['#710bc0', '#fc69c6'],
+    shapes: ['#156391', '#8b93ff'],
+    cups: ['#dd4063', '#ff8755'],
+    words: ['#2b5388', '#14dabb'],
     quiz: ['#9957ff','#ffa6d6'], logic: ['#f4406d','#ffdb75'], math: ['#0096fe','#6ef8e0'],
     pattern: ['#7f65ff','#ffa0a1'], memory: ['#bc55ff','#71ecff'], odd: ['#03bbae','#b4f97a'],
     ink: ['#ff338b','#ffcf77']
@@ -41,18 +61,23 @@
     board.append(node);
     return node;
   };
-  const answer = (chosen, correct, explanation) => {
+  function answer(chosen, correct, explanation) {
+    if (!active || busy) return;
+    if (performance.now() >= deadline) return finish();
+    if (chosen !== correct) chosen.classList.add('wrong');
+    correct.classList.add('correct');
+    resolve(chosen === correct, explanation);
+  }
+  function resolve(success, explanation) {
     if (!active || busy) return;
     if (performance.now() >= deadline) return finish();
     busy = true;
-    const success = chosen === correct;
     chain = success ? chain + 1 : 0;
     const gain = success ? 10 + Math.min(5, chain-1) : 0;
     score += gain;
     $('points').textContent = '★ ' + score;
     $('chain').textContent = say('تتابع ','Combo ') + chain + ' ×';
-    if (!success) chosen.classList.add('wrong');
-    correct.classList.add('correct');
+    section.classList.add(success ? 'won' : 'miss');
     for (const node of board.children) node.disabled = true;
     $('message').textContent = (success ? '✓ +' + gain : '✗') + '  ' + (explanation || say(success?'ممتاز!':'جرّب مرة أخرى',success?'Nice!':'Try again'));
     later(explanation ? 1250 : 650, next);
@@ -156,7 +181,9 @@
     ticket++;
     board.replaceChildren();
     board.className = puzzle.className = '';
-    puzzle.style.color = '';
+    puzzle.removeAttribute('style');
+    board.removeAttribute('style');
+    section.classList.remove('won', 'miss');
     puzzle.textContent = $('message').textContent = '';
   }
   function next() {
@@ -169,7 +196,21 @@
     section.classList.remove('show');
     void section.offsetWidth;
     section.classList.add('show');
-    ({quiz,logic,math,pattern,memory,odd,ink})[kind]();
+    const original = {quiz,logic,math,pattern,memory,odd,ink}[kind];
+    if (original) return original();
+    const mini = workshop[kind] || arcade[kind];
+    const at = ticket;
+    const live = () => active && !busy && at === ticket;
+    mini({
+      puzzle, board, round, int, randomize, say, en, options, numberOptions,
+      title: (ar, english) => { $('question').textContent = say(ar, english); },
+      hint: text => { $('message').textContent = text; },
+      done: (success, note) => { if(live()) resolve(success, note); },
+      button: (text, fn) => button(text, node => { if(live()) fn(node); }),
+      grid: (n, fn) => grid(n, (cell,i) => { if(live()) fn(cell,i); }),
+      wait: (delay, fn) => later(delay, () => { if(live()) fn(); }),
+      live
+    });
   }
   function finish() {
     if (!active) return;
@@ -190,7 +231,7 @@
     round = score = chain = 0;
     count = kind === 'memory' ? 7 : 10;
     deck = randomize(kind === 'quiz' ? quizBank : factBank);
-    const seconds = data.challenge?.time_limit ? Math.max(2,data.challenge.time_limit-2) : (kind==='memory'?60:50);
+    const seconds = data.challenge?.time_limit ? Math.max(2,data.challenge.time_limit-2) : (kind==='memory'||workshop[kind]||arcade[kind]?60:50);
     deadline = performance.now()+seconds*1000;
     $('points').textContent = '★ 0';
     $('chain').textContent = best ? say('الأفضل ','Best ')+best : '';

@@ -11,8 +11,8 @@
         <meta property="og:description" content="{{ $share->score === null ? $share->game->description : 'وصلت '.$share->score.' نقطة! بتقدر تتغلب علي؟' }}">
         @if($share->game->cover)<meta property="og:image" content="{{ $share->game->coverUrl() }}">@endif
     @endif
-    <link rel="stylesheet" href="{{ asset('assets/playzo/player.css') }}">
-    <script type="module" src="{{ asset('assets/playzo/player.js') }}"></script>
+    <link rel="stylesheet" href="{{ asset('assets/playzo/player.css').'?v=3' }}">
+    <script type="module" src="{{ asset('assets/playzo/player.js').'?v=3' }}"></script>
     <link rel="stylesheet" href="{{ asset('assets/playzo/brand.css') }}">
 </head>
 <body data-api="{{ url('api/v1') }}" data-code="{{ $share?->code }}">

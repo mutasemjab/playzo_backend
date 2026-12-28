@@ -1,5 +1,6 @@
 import { api, loggedIn, signOut } from './api.js';
 
+import { accessForm } from './access.js';
 import { createStudio } from './studio.js';
 
 const studio = createStudio({ modal, append, button, element, handle });
@@ -313,9 +314,10 @@ async function jump(id, target = null) {
     games.push((await api('games/' + id)).data);
     return open(games.length - 1, target);
 }
-function account(register = false) {
+function account(register = false, advance = false) {
     if (profile && loggedIn()) {
         modal(profile.name);
+        if (profile.phone) append('p', profile.phone).dir = 'ltr';
         append(
             'p',
             [profile.title, 'المستوى ' + profile.level, profile.xp + ' XP', profile.coins + ' عملة']
@@ -349,37 +351,13 @@ function account(register = false) {
         });
         return;
     }
-    modal(register ? 'أنشئ حسابك' : 'تسجيل الدخول');
-    const form = append('form');
-    append('small', 'عند الدخول نحفظ سجل الألعاب ومدة الجولات ونتائجها للتوصيات وتحليل اللعب من قبل المشرفين المخوّلين. يمكنك اللعب كضيف.');
-    const fields = register ? ['name', 'country', 'email', 'password'] : ['email', 'password'];
-    const labels = {
-        name: 'الاسم',
-        country: 'رمز الدولة مثل JO (اختياري)',
-        email: 'البريد الإلكتروني',
-        password: 'كلمة المرور',
-    };
-    for (const field of fields) {
-        const label = element('label', labels[field]);
-        const input = element('input');
-        input.name = field;
-        input.type = ['email', 'password'].includes(field) ? field : 'text';
-        input.required = field !== 'country';
-        input.dir = 'auto';
-        if (field === 'country') input.maxLength = 2;
-        if (field === 'password') input.minLength = 8;
-        label.append(input);
-        form.append(label);
-    }
-    form.append(element('button', register ? 'إنشاء حساب' : 'دخول', 'action'));
-    form.onsubmit = handle(async (e) => {
-        e.preventDefault();
-        const data = Object.fromEntries(new FormData(form));
-        if (data.country) data.country = data.country.toUpperCase();
-        await api(register ? 'register' : 'login', 'POST', data);
-        location.reload();
+    accessForm({ modal, append, button, element, handle }, register, async (user) => {
+        profile = user;
+        $('profile').querySelector('span').textContent = user.name;
+        sheet.close();
+        if (advance && games.length > 1) return move(1);
+        return games.length ? open(index) : load('feed');
     });
-    button(register ? 'عندي حساب' : 'إنشاء حساب جديد', () => account(!register));
 }
 async function interests() {
     const categories = (await api('categories')).data;
@@ -511,7 +489,7 @@ window.addEventListener(
             $('meta').textContent = describe(current());
         } else {
             if (challenge) append('p', score >= challenge.target ? 'فزت بالتحدّي!' : 'جرّب مرة ثانية');
-            button('انضم لحفظ الجولات القادمة', () => account(true), true);
+            button('سجّل دخولك لحفظ الجولات القادمة', () => account(false, true), true);
         }
         button('إعادة اللعب', () => open(index, challenge, code));
     }),

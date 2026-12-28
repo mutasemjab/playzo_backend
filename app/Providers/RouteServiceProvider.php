@@ -50,6 +50,16 @@ class RouteServiceProvider extends ServiceProvider
      */
     protected function configureRateLimiting()
     {
+        RateLimiter::for('otp-send', function (Request $request) {
+            $address = is_string($request->email) ? strtolower($request->email) : '';
+
+            return [
+                Limit::perMinute(6)->by('ip:'.$request->ip()),
+                Limit::perHour(10)->by('email:'.hash('sha256', $address)),
+            ];
+        });
+        RateLimiter::for('otp-check', fn (Request $request) => Limit::perMinute(15)->by($request->ip()));
+
         RateLimiter::for('api', function (Request $request) {
             return Limit::perMinute(60)->by($request->user()?->id ?: $request->ip());
         });
