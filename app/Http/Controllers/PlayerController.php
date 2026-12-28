@@ -1,0 +1,42 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\GameShare;
+use Illuminate\Support\Facades\Storage;
+
+class PlayerController extends Controller
+{
+    public function index()
+    {
+        return view('player', ['share' => null]);
+    }
+
+    public function share(string $code)
+    {
+        $share = GameShare::with('game')->where('code', $code)
+            ->whereHas('game', fn ($q) => $q->published())->firstOrFail();
+
+        return view('player', compact('share'));
+    }
+
+    public function image(string $file)
+    {
+        $path = 'covers/'.$file;
+        abort_unless(Storage::disk('local')->exists($path), 404);
+
+        return response()->file(Storage::disk('local')->path($path), [
+            'Cache-Control' => 'public, max-age=31536000, immutable',
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
+    }
+
+    public function demo(string $game)
+    {
+        $language = request()->query('lang') === 'en' ? 'en' : 'ar';
+        $ancestors = app()->environment('local') ? "'self' http://localhost:* http://127.0.0.1:*" : "'self'";
+
+        return response()->view('demo', compact('game', 'language'))
+            ->header('Content-Security-Policy', "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; frame-ancestors $ancestors");
+    }
+}

@@ -1,0 +1,18 @@
+Options -Indexes -MultiViews
+DirectoryIndex index.php
+RewriteEngine On
+RewriteCond %{HTTP:Authorization} .
+RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+# The XAMPP checkout has its front controller at the project root.
+RewriteRule ^(?:app|bootstrap|config|database|resources|routes|storage|tests|vendor|node_modules|public)(/|$) - [F,L,NC]
+RewriteRule (^|/)\. - [F,L]
+RewriteRule ^(index\.php|robots\.txt|favicon\.ico)$ - [L]
+RewriteRule ^assets/.*\.(css|js|woff2?|ttf|svg|ico|webp|gif|jpe?g|png)$ - [L,NC]
+RewriteRule ^ index.php [L]
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    <FilesMatch "\.(css|js|woff2?|svg|webp|png|jpe?g)$">
+        Header set Cache-Control "public, max-age=3600"
+    </FilesMatch>
+</IfModule>

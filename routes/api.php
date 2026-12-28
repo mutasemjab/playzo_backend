@@ -1,0 +1,41 @@
+<?php
+
+use App\Http\Controllers\Api\AccountController;
+use App\Http\Controllers\Api\CompetitionController;
+use App\Http\Controllers\Api\DeveloperController;
+use App\Http\Controllers\Api\DiscoveryController;
+use App\Http\Controllers\Api\PlayController;
+use App\Http\Controllers\Api\ShareController;
+use Illuminate\Support\Facades\Route;
+
+Route::prefix('v1')->group(function () {
+    Route::post('register', [AccountController::class, 'register'])->middleware('throttle:6,1');
+    Route::post('login', [AccountController::class, 'login'])->middleware('throttle:6,1');
+    Route::get('categories', [DiscoveryController::class, 'categories']);
+    foreach (['feed', 'trending', 'everyone'] as $mode) {
+        Route::get($mode, [DiscoveryController::class, 'feed'])->defaults('mode', $mode);
+    }
+    Route::get('games/{game}', [DiscoveryController::class, 'show'])->whereNumber('game');
+    Route::get('games/{game}/leaderboard', [CompetitionController::class, 'leaderboard']);
+    Route::get('challenges', [CompetitionController::class, 'index']);
+    Route::get('shares/{code}', [ShareController::class, 'show']);
+
+    Route::middleware('auth:sanctum')->group(function () {
+        Route::get('me', [AccountController::class, 'show']);
+        Route::patch('me', [AccountController::class, 'update']);
+        Route::post('logout', [AccountController::class, 'logout']);
+        Route::get('favorites', [DiscoveryController::class, 'feed'])->defaults('mode', 'favorites');
+        Route::put('games/{game}/state', [PlayController::class, 'save']);
+        Route::post('games/{game}/sessions', [PlayController::class, 'start']);
+        Route::post('sessions/{session}/finish', [PlayController::class, 'finish'])->whereUuid('session');
+        Route::post('games/{game}/shares', [ShareController::class, 'store'])->middleware('throttle:12,1');
+
+        Route::prefix('developer/games')->group(function () {
+            Route::get('/', [DeveloperController::class, 'index']);
+            Route::post('/', [DeveloperController::class, 'store']);
+            Route::put('{game}', [DeveloperController::class, 'update']);
+            Route::get('{game}/analytics', [DeveloperController::class, 'analytics']);
+            Route::get('{game}/key', [DeveloperController::class, 'key']);
+        });
+    });
+});
