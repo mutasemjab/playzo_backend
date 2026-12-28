@@ -15,14 +15,14 @@ class ChallengeController extends Controller
         $rotation->run();
 
         return view('admin.challenges', [
-            'games' => Game::published()->orderBy('name')->get(),
+            'games' => Game::published()->scorable()->orderBy('name')->get(),
             'challenges' => Challenge::with('game')->where('type', '!=', 'friend')->latest('starts_at')->paginate(20),
         ]);
     }
 
     public function store(Request $request)
     {
-        $game = Game::published()->findOrFail($request->validate(['game_id' => 'required|integer'])['game_id']);
+        $game = Game::published()->scorable()->findOrFail($request->validate(['game_id' => 'required|integer'])['game_id']);
         $data = $request->validate([
             'title' => 'required|string|max:140',
             'target' => 'required|integer|min:1|max:'.$game->max_score,

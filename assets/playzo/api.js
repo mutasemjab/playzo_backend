@@ -10,6 +10,7 @@ export async function api(path, method = 'GET', data) {
     if (loggedIn()) headers.Authorization = 'Bearer ' + localStorage.getItem(tokenKey);
     const res = await fetch(base + '/' + path, {
         method,
+        keepalive: /\/(?:pulse|finish)$/.test(path),
         headers,
         body: multipart ? data : JSON.stringify(data),
         signal: AbortSignal.timeout(15000),

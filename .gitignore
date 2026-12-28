@@ -15,3 +15,9 @@ yarn-error.log
 /.vscode
 json/byanki-befdf7627767.json
 /database/*.sqlite
+/storage/framework/sessions/*
+!/storage/framework/sessions/.gitignore
+/storage/framework/views/*
+!/storage/framework/views/.gitignore
+/storage/app/public/covers/
+/error_log

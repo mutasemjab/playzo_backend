@@ -10,6 +10,8 @@ class Kernel extends ConsoleKernel
     protected function schedule(Schedule $schedule): void
     {
         $schedule->command('playzo:rotate')->daily();
+        $schedule->call(fn () => app(\App\Services\Competition\SessionTracker::class)->expire())
+            ->name('playzo:expire-sessions')->everyTenMinutes()->withoutOverlapping(10);
         $schedule->command('sanctum:prune-expired --hours=24')->dailyAt('02:00');
     }
 

@@ -53,6 +53,26 @@ class Game extends Model
             ->withCount(['players as rating_count' => fn ($q) => $q->whereNotNull('rating')]);
     }
 
+    public function scopeOriginals(Builder $query): Builder
+    {
+        return $query->where('games.catalog_key', 'like', 'original-%');
+    }
+
+    public function scopeScorable(Builder $query): Builder
+    {
+        return $query->where('games.url', 'not like', 'https://mentogames.com/embed/%');
+    }
+
+    public function isExternalEmbed(): bool
+    {
+        return str_starts_with($this->url, 'https://mentogames.com/embed/');
+    }
+
+    public function originalSlug(): ?string
+    {
+        return str_starts_with($this->catalog_key ?? '', 'original-') ? substr($this->catalog_key, 9) : null;
+    }
+
     public function launchUrl(): string
     {
         return url($this->url);

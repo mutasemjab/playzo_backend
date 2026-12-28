@@ -41,6 +41,7 @@ class DiscoveryController extends Controller
 
         return GameResource::collection($games)->additional([
             'preload' => $preload,
+            'catalog_version' => 2,
         ]);
     }
 

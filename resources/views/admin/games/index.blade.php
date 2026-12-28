@@ -1,8 +1,8 @@
 @extends('admin.layouts.app')
-@section('title', __('playzo.games'))
+@section('title', __($originals ? 'activity.originals' : 'playzo.games'))
 @section('content')
 <div class="d-flex flex-wrap justify-content-between gap-3 mb-4">
-    <h2>{{ __('playzo.games') }}</h2>
+    <h2>{{ __($originals ? 'activity.originals' : 'playzo.games') }}</h2>
     <a href="{{ route('admin.games.create') }}" class="btn btn-primary">+ {{ __('playzo.add') }}</a>
 </div>
 <form class="d-flex gap-2 mb-3">

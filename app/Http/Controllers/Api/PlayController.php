@@ -7,6 +7,7 @@ use App\Models\Game;
 use App\Models\GamePlayer;
 use App\Models\User;
 use App\Services\Competition\PlayService;
+use App\Services\Competition\SessionTracker;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -28,6 +29,14 @@ class PlayController extends Controller
         ]);
 
         return ['data' => $play->finish($request->user(), $session, $data['score'] ?? null, $data['signature'] ?? null)];
+    }
+
+    public function pulse(Request $request, string $session, SessionTracker $tracker)
+    {
+        $request->validate(['leave' => 'sometimes|boolean']);
+        $tracker->observe($request->user(), $session, $request->boolean('leave'));
+
+        return response()->noContent();
     }
 
     public function save(Request $request, Game $game): array

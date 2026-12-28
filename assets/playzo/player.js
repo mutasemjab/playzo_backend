@@ -107,7 +107,7 @@ function queue() {
 function prepare(game) {
     prepared?.remove();
     prepared = null;
-    if (!game || game.id === current().id || navigator.connection?.saveData) return;
+    if (!game || game.id === current().id || navigator.connection?.saveData || game.provider) return;
     if (isDemo(game)) {
         prepared = createFrame(game);
         prepared.hidden = true;
@@ -162,6 +162,12 @@ function display() {
     loader = setTimeout(failed, 12000);
     if (!usePrepared) $('screen').append(frame);
     if (frame.dataset.loaded) loaded();
+    $('provider').hidden = !game.provider;
+    $('board').hidden = game.score_mode === 'time_only';
+    if (game.provider === 'Mentogames') {
+        $('credit').textContent = game.name;
+        $('credit').href = game.url.replace('/embed/', '/game/');
+    }
     $('title').textContent = game.name;
     $('meta').textContent = describe(game);
     $('favorite').classList.toggle('liked', game.is_favorite);
@@ -186,6 +192,17 @@ async function finish(data = {}) {
     if (!round?.id) return;
     return (await serialize(() => api('sessions/' + round.id + '/finish', 'POST', data))).data;
 }
+function pulse(leave = false) {
+    if (!session?.id || (!leave && document.hidden)) return;
+    const id = session.id;
+    api('sessions/' + id + '/pulse', 'POST', { leave }).catch(() => {});
+}
+setInterval(() => pulse(), 15000);
+document.addEventListener('visibilitychange', () => {
+    if (document.hidden) leave();
+    else if (frame && !session && !sheet.open && frame.dataset.loaded) display();
+});
+window.addEventListener('pagehide', leave);
 function leave() {
     if (session?.id && !challenge && Date.now() - session.at >= 1000) {
         finish()
@@ -193,6 +210,8 @@ function leave() {
                 if (result) profile = result.profile;
             })
             .catch(() => {});
+    } else if (session?.id) {
+        pulse(true);
     }
     session = null;
 }
@@ -226,7 +245,11 @@ async function start() {
             if (!response) return;
             round = response.data;
         }
-        if (version !== loadId) return;
+        if (version !== loadId || document.hidden) {
+            if (round.id) api('sessions/' + round.id + '/pulse', 'POST', { leave: true }).catch(() => {});
+            if (version === loadId) session = null;
+            return;
+        }
         session = { ...round, at: Date.now() };
         frame.contentWindow.postMessage(
             { type: 'playzo:init', id: round.id, progress: round.progress, challenge },
@@ -300,6 +323,10 @@ function account(register = false) {
                 .join(' · '),
         );
         append('p', 'سلسلة الدخول ' + profile.streak + ' يوم');
+        if (Number.isInteger(profile.daily_originals)) {
+            append('p', profile.daily_originals === 3 ? 'أنجزت ثلاثية اليوم! ربحت ٤٠ XP و٨ عملات.' :
+                'ثلاثية اليوم · ' + profile.daily_originals + '/3. حقّق الهدف في ثلاث ألعاب مختلفة من ألعابنا لربح ٤٠ XP و٨ عملات.');
+        }
         if (profile.achievements.length) {
             const select = append('select');
             select.add(new Option('بدون لقب', ''));
@@ -313,6 +340,7 @@ function account(register = false) {
         }
         button('تفضيلات الألعاب', interests);
         button('ألعابي المفضلة', () => load('favorites'));
+        button('لعبتها مؤخرًا', () => load('recent'));
         button('استوديو المطوّرين', studio);
         button('تسجيل الخروج', async () => {
             await api('logout', 'POST');
@@ -323,6 +351,7 @@ function account(register = false) {
     }
     modal(register ? 'أنشئ حسابك' : 'تسجيل الدخول');
     const form = append('form');
+    append('small', 'عند الدخول نحفظ سجل الألعاب ومدة الجولات ونتائجها للتوصيات وتحليل اللعب من قبل المشرفين المخوّلين. يمكنك اللعب كضيف.');
     const fields = register ? ['name', 'country', 'email', 'password'] : ['email', 'password'];
     const labels = {
         name: 'الاسم',
@@ -385,7 +414,7 @@ async function details() {
     append('p', describe(game) + ' · أعلى نتيجة ' + (game.high_score ?? '—'));
     append(
         'small',
-        game.score_mode === 'signed' ? 'نتائج بتوقيع خادم اللعبة' : 'نتائج ترفيهية غير موثّقة',
+        game.score_mode === 'time_only' ? 'يُسجّل وقت اللعب، والنتائج تبقى داخل اللعبة.' : game.score_mode === 'signed' ? 'نتائج بتوقيع خادم اللعبة' : 'نتائج ترفيهية غير موثّقة',
     );
     const select = append('select');
     select.add(new Option('قيّم اللعبة', ''));
@@ -449,12 +478,13 @@ window.addEventListener(
     handle(async (e) => {
         if (!frame || e.source !== frame.contentWindow || e.origin !== 'null' || !e.data) return;
         const { type, score, signature, progress, direction } = e.data;
-        if (type === 'playzo:swipe' && isDemo(current())) return move(direction === 1 ? 1 : -1);
+        if (type === 'playzo:swipe' && (isDemo(current()) || current().original)) return move(direction === 1 ? 1 : -1);
         if (type === 'playzo:start' && isDemo(current())) return start();
         if (type === 'playzo:error') {
-            session = null;
+            leave();
             return failed();
         }
+        if (current().score_mode === 'time_only') return;
         if (type === 'playzo:save' && session?.id) await api(base() + '/state', 'PUT', { progress });
         if (
             type !== 'playzo:finish' ||

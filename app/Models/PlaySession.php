@@ -14,7 +14,7 @@ class PlaySession extends Model
 
     protected $guarded = [];
 
-    protected $casts = ['started_at' => 'datetime', 'finished_at' => 'datetime', 'verified' => 'boolean'];
+    protected $casts = ['started_at' => 'datetime', 'last_pulse_at' => 'datetime', 'finished_at' => 'datetime', 'verified' => 'boolean'];
 
     public function challenge()
     {

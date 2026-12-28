@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="{{ app()->getLocale() }}" dir="{{ app()->isLocale('ar') ? 'rtl' : 'ltr' }}">
 <head>
+    <link rel="icon" href="{{ asset('assets/playzo/mark.png') }}">
     <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Playzo · {{ __('messages.dashboard') }}</title>
     <style>
@@ -10,12 +11,13 @@
         label{margin:18px 0;color:#dedaf4}input,button{margin-top:7px;padding:14px;border-radius:10px;font:inherit;border:1px solid #484665;background:#0e0e22;color:white}
         button{background:#b4ff72;color:#131923;border:0;font-weight:bold;cursor:pointer}p{color:#ff9c91}
     </style>
+    <link rel="stylesheet" href="{{ asset('assets/playzo/brand.css') }}">
 </head>
 <body>
 <form method="post" action="{{ route('admin.login') }}">
     @csrf
     <a href="?lang={{ app()->isLocale('ar') ? 'en' : 'ar' }}">{{ app()->isLocale('ar') ? 'EN' : 'عربي' }}</a>
-    <h1>Playzo</h1>
+    <h1 dir="ltr" class="login-brand"><img width="54" height="54" src="{{ asset('assets/playzo/mark.png') }}" alt="">Playzo</h1>
     <h2>{{ __('messages.dashboard') }}</h2>
     @if($errors->any())<p role="alert">{{ $errors->first() }}</p>@endif
     <label>{{ __('playzo.user') }}<input name="username" autocomplete="username" required value="{{ old('username') }}"></label>

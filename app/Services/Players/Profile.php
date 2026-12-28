@@ -28,6 +28,7 @@ class Profile
     public function describe(User $user): array
     {
         return $user->only(['id', 'name', 'email', 'country', 'xp', 'coins', 'streak', 'title']) + [
+            'daily_originals' => DailyQuest::progress($user),
             'level' => 1 + intdiv($user->xp, 100),
             'next_level_xp' => 100 - $user->xp % 100,
             'preferred_categories' => $user->categories()->pluck('categories.id'),

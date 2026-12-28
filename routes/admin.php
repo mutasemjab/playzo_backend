@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\EmployeeController;
 use App\Http\Controllers\Admin\GameController;
 use App\Http\Controllers\Admin\LoginController;
+use App\Http\Controllers\Admin\PlayerController;
 use App\Http\Controllers\Admin\RoleController;
 use App\Http\Middleware\AdminLocale;
 use Illuminate\Support\Facades\Route;
@@ -20,7 +21,14 @@ Route::prefix('admin')->name('admin.')->middleware(AdminLocale::class)->group(fu
         Route::get('profile/{id}', [LoginController::class, 'editlogin'])->name('login.edit');
         Route::post('profile/{id}', [LoginController::class, 'updatelogin'])->name('login.update');
 
+        Route::middleware('can:view-players')->group(function () {
+            Route::get('players', [PlayerController::class, 'index'])->name('players.index');
+            Route::get('players/{player}', [PlayerController::class, 'show'])->whereNumber('player')->name('players.show');
+            Route::get('insights', [PlayerController::class, 'insights'])->name('insights');
+        });
+
         Route::middleware('can:manage-games')->group(function () {
+            Route::get('originals', [GameController::class, 'index'])->name('originals');
             Route::resource('games', GameController::class)->except('show', 'destroy');
             Route::post('categories', [GameController::class, 'category'])->name('categories.store');
         });

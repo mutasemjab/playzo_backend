@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
+    <link rel="icon" href="{{ asset('assets/playzo/mark.png') }}">
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
     <meta name="theme-color" content="#0c0c14">
@@ -12,6 +13,7 @@
     @endif
     <link rel="stylesheet" href="{{ asset('assets/playzo/player.css') }}">
     <script type="module" src="{{ asset('assets/playzo/player.js') }}"></script>
+    <link rel="stylesheet" href="{{ asset('assets/playzo/brand.css') }}">
 </head>
 <body data-api="{{ url('api/v1') }}" data-code="{{ $share?->code }}">
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
@@ -24,9 +26,10 @@
     <symbol id="refresh" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 2-6L3 8m0-6v6h6"/></symbol>
 </svg>
 <header>
-    <a class="logo" href="{{ url('/') }}" dir="ltr"><svg viewBox="0 0 40 40"><path fill="#bcfc67" d="M5 32 13 6q2-6 8-3l14 11q6 4-1 8L11 36q-8 4-6-4"/><path d="m14 26 4-14 9 7z" fill="#101119"/></svg>Playzo</a>
+    <a class="logo" href="{{ url('/') }}" dir="ltr"><img width="37" height="37" src="{{ asset('assets/playzo/mark.png') }}" alt="">Playzo</a>
     <nav>
         <button class="selected" data-feed="feed">لك</button>
+        <button data-feed="originals">ألعابنا</button>
         <button data-feed="trending">رائج</button>
         <button data-feed="everyone">الكل بيلعبها</button>
         <button id="competitions">تحديات</button>
@@ -45,6 +48,7 @@
         </div>
         <div class="controls" id="gestures">
             <div class="handle"></div>
+            <div id="provider" hidden dir="ltr">Play <a id="credit" rel="noopener noreferrer" target="_blank"></a> free on <a target="_blank" rel="noopener noreferrer" href="https://mentogames.com">Mentogames</a></div>
             <div id="banner" hidden></div>
             <div class="line">
                 <button id="details"><strong id="title" dir="auto">Playzo</strong><span id="meta">اسحب للأعلى للعبة التالية</span></button>

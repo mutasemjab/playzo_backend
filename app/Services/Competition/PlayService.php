@@ -3,7 +3,6 @@
 namespace App\Services\Competition;
 
 use App\Models\Game;
-use App\Models\GamePlayer;
 use App\Models\PlaySession;
 use App\Models\User;
 use App\Services\Players\Profile;
@@ -14,7 +13,7 @@ use Illuminate\Validation\ValidationException;
 
 class PlayService
 {
-    public function __construct(private Profile $profile, private RewardService $rewards)
+    public function __construct(private Profile $profile, private RewardService $rewards, private SessionTracker $tracker)
     {
     }
 
@@ -23,6 +22,7 @@ class PlayService
         return DB::transaction(function () use ($user, $game, $challengeId, $code) {
             $user = $this->profile->visit(User::lockForUpdate()->findOrFail($user->id));
             $game = Game::published()->findOrFail($game->id);
+            abort_if($challengeId && $game->isExternalEmbed(), 422);
             $challenge = $challengeId ? $game->challenges()->active()->findOrFail($challengeId) : null;
 
             if ($challenge?->type === 'friend') {
@@ -31,7 +31,10 @@ class PlayService
             }
 
             // A swipe supersedes any unfinished round. Preloading never calls start.
-            PlaySession::where('user_id', $user->id)->whereNull('finished_at')->delete();
+            $active = PlaySession::where('user_id', $user->id)->whereNull('finished_at')->lockForUpdate()->get();
+            foreach ($active as $previous) {
+                $this->tracker->interrupt($previous, 'replaced');
+            }
             $session = PlaySession::create([
                 'id' => (string) Str::uuid(),
                 'game_id' => $game->id,
@@ -57,10 +60,12 @@ class PlayService
         return DB::transaction(function () use ($player, $id, $score, $signature) {
             $user = User::lockForUpdate()->findOrFail($player->id);
             $session = PlaySession::where('user_id', $user->id)->lockForUpdate()->findOrFail($id);
+            abort_if(in_array($session->end_reason, ['left', 'replaced', 'expired'], true), 404);
             abort_if($session->finished_at, 409, 'Round already submitted.');
             $game = $session->game()->sharedLock()->firstOrFail();
             $session->setRelation('game', $game);
             abort_unless($game->status === 'published', 404);
+            abort_if($game->isExternalEmbed() && $score !== null, 422, 'This provider does not report scores.');
             $challenge = $session->challenge;
             $now = now()->startOfSecond();
             $seconds = $now->timestamp - $session->started_at->timestamp;
@@ -78,21 +83,11 @@ class PlayService
                 $session->verified = true;
             }
 
-            $stats = GamePlayer::firstOrNew(['user_id' => $user->id, 'game_id' => $game->id]);
-            $session->returning = $stats->plays > 0;
             $session->finished_at = $now;
-            $session->seconds = $seconds;
+            $session->seconds = $seconds = $this->tracker->duration($session, $now);
+            $session->end_reason = $score === null ? 'played' : 'scored';
             $session->score = $score;
-            $session->save();
-
-            $stats->first_played_at ??= $now;
-            $stats->last_played_at = $now;
-            $stats->plays++;
-            $stats->seconds += $seconds;
-            if ($score !== null) {
-                $stats->best_score = max($stats->best_score ?? 0, $score);
-            }
-            $stats->save();
+            $stats = $this->tracker->record($session);
 
             if ($game->developer_id && $game->developer_id !== $user->id && $session->verified && $seconds >= 10) {
                 DB::table('developer_credits')->insertOrIgnore([

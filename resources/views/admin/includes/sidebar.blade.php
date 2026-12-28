@@ -5,7 +5,7 @@
 <aside class="sidebar" id="sidebar">
 
     <div class="sidebar-brand">
-        <div class="brand-icon"><i class="bi bi-controller"></i></div>
+        <img width="38" height="38" src="{{ asset('assets/playzo/mark.png') }}" alt="">
         <span class="brand-text">Playzo</span>
     </div>
 
@@ -22,6 +22,22 @@
         </ul>
 
         <ul>
+            @can('view-players')
+                @foreach(['players' => 'people', 'insights' => 'bar-chart'] as $tab => $icon)
+                <li class="nav-item">
+                    <a href="{{ route($tab === 'players' ? 'admin.players.index' : 'admin.insights') }}" class="nav-link {{ request()->routeIs('admin.'.$tab.'*') ? 'active' : '' }}">
+                        <i class="nav-icon bi bi-{{ $icon }}"></i><span>{{ __('activity.'.$tab) }}</span>
+                    </a>
+                </li>
+                @endforeach
+            @endcan
+            @can('manage-games')
+                <li class="nav-item">
+                    <a href="{{ route('admin.originals') }}" class="nav-link {{ request()->routeIs('admin.originals') ? 'active' : '' }}">
+                        <i class="nav-icon bi bi-stars"></i><span>{{ __('activity.originals') }}</span>
+                    </a>
+                </li>
+            @endcan
             @foreach(['games' => 'controller', 'challenges' => 'trophy'] as $key => $icon)
                 @can('manage-'.$key)
                     <li class="nav-item">

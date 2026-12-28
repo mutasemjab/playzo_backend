@@ -14,12 +14,14 @@ class GameController extends Controller
     public function index(Request $request)
     {
         $request->validate(['search' => 'nullable|string|max:120', 'status' => 'nullable|string']);
+        $originals = $request->routeIs('admin.originals');
         $games = Game::with(['category', 'developer'])->withSum('players', 'plays')
+            ->when($originals, fn ($q) => $q->originals())
             ->when($request->search, fn ($q, $search) => $q->where('name', 'like', "%$search%"))
             ->when($request->status, fn ($q, $status) => $q->where('status', $status))
             ->latest('id')->paginate(20)->withQueryString();
 
-        return view('admin.games.index', compact('games'));
+        return view('admin.games.index', compact('games', 'originals'));
     }
 
     public function create()

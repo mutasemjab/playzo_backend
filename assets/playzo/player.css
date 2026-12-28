@@ -87,9 +87,7 @@ header {
     direction: ltr;
 }
 .logo {
-    font:
-        bold italic 29px Arial,
-        sans-serif;
+    font: 900 29px Outfit, system-ui, sans-serif;
     letter-spacing: -1.6px;
     gap: 6px;
 }
@@ -488,3 +486,8 @@ select {
         aspect-ratio: 0.8;
     }
 }
+#provider{font-size:12px;text-align:center;color:#b8b5cf;margin-bottom:2px}
+#provider a{color:#c2fc58}
+header nav{overflow-x:auto;scrollbar-width:none;white-space:nowrap}
+header nav button{flex-shrink:0}
+@media(max-width:720px){.logo img{width:30px;height:30px}header nav{max-width:100%}}

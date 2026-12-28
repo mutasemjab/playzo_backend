@@ -2,6 +2,9 @@
 @section('content')
 <div class="d-flex align-items-center justify-content-between gap-2 mb-4">
     <h2 class="fw-bold mb-0">{{ __('messages.dashboard') }}</h2>
+    @can('view-players')
+        <a class="btn btn-outline-primary ms-auto" href="{{ route('admin.insights') }}">{{ __('activity.insights') }}</a>
+    @endcan
     @can('manage-games')
         <a class="btn btn-primary" href="{{ route('admin.games.create') }}">+ {{ __('playzo.add') }}</a>
     @endcan

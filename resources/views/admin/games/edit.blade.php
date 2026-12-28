@@ -21,7 +21,7 @@
             <textarea class="form-control" rows="3" name="description" required>{{ old('description', $game->description) }}</textarea>
         </label>
         <label class="col-12">{{ __('playzo.url') }}
-            <input class="form-control" dir="ltr" name="url" placeholder="https://" required value="{{ old('url', $game->url) }}">
+            <input class="form-control" dir="ltr" name="url" @readonly($game->catalog_key) placeholder="https://" required value="{{ old('url', $game->url) }}">
         </label>
         @foreach(['cover_url', 'preview_url'] as $field)
             <label class="col-md-6">{{ __('playzo.'.$field) }}
@@ -36,12 +36,12 @@
         </div>
         @foreach(['target_score','max_score'] as $field)
             <label class="col-md-6">{{ __('playzo.'.$field) }}
-                <input type="number" min="1" required class="form-control" name="{{ $field }}" value="{{ old($field, $game->$field) }}">
+                <input type="number" min="1" required class="form-control" name="{{ $field }}" @readonly($game->originalSlug() && $field === 'max_score') value="{{ old($field, $game->$field) }}">
             </label>
         @endforeach
         <label class="col-12">
             <input type="hidden" name="signed_scores" value="0">
-            <input type="checkbox" name="signed_scores" value="1" @checked(old('signed_scores', $game->signed_scores))>
+            <input type="checkbox" name="signed_scores" value="1" @disabled($game->catalog_key) @checked(old('signed_scores', $game->signed_scores))>
             {{ __('playzo.signed') }}
         </label>
         @if($game->signed_scores && !$game->developer_id)

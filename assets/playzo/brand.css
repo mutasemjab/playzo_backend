@@ -1,0 +1,14 @@
+@font-face {
+    font-family: Outfit;
+    font-weight: 100 900;
+    font-display: swap;
+    src: url("Outfit.ttf") format("truetype");
+}
+.sidebar-brand { direction: ltr; }
+.sidebar-brand .brand-text, .login-brand {
+    font-family: Outfit, system-ui, sans-serif;
+    font-weight: 900;
+    letter-spacing: -.05em;
+}
+.sidebar-brand .brand-text { font-size: 1.55rem; }
+.login-brand { display: flex; align-items: center; gap: 6px; color: white; }

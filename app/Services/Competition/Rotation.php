@@ -31,12 +31,12 @@ class Rotation
             Challenge::whereKey($existing->id)->update(['rotation_key' => null, 'ends_at' => now()]);
         }
 
-        $count = Game::published()->count();
+        $count = Game::published()->scorable()->count();
         if (! $count) {
             return;
         }
 
-        $game = Game::published()->orderBy('id')->skip($index % $count)->first();
+        $game = Game::published()->scorable()->orderBy('id')->skip($index % $count)->first();
         if ($game) {
             DB::table('challenges')->insertOrIgnore([
                 'rotation_key' => $key,

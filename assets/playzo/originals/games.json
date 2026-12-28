@@ -1,0 +1,72 @@
+{
+  "quiz": {
+    "name": "Quiz Spark",
+    "ar": "شرارة المعرفة",
+    "category": "trivia",
+    "description": "اختر الإجابة واطّلع على معلومة جديدة بعد كل سؤال.",
+    "english": "Pick the answer and discover a fact after every question.",
+    "symbol": "?",
+    "color": "854bff",
+    "end": "fc64ad"
+  },
+  "logic": {
+    "name": "True or Twist",
+    "ar": "صح أو خدعة",
+    "category": "trivia",
+    "description": "حقيقة أم خدعة؟ اختبر حدسك وصحّح المفاهيم الشائعة.",
+    "english": "Fact or fiction? Test your instincts and learn why.",
+    "symbol": "✓",
+    "color": "e74361",
+    "end": "ffc233"
+  },
+  "math": {
+    "name": "Math Dash",
+    "ar": "سباق الحساب",
+    "category": "numbers",
+    "description": "حلّ عمليات حسابية سريعة تزداد صعوبتها مع تقدّمك.",
+    "english": "Solve arithmetic puzzles that grow with your skill.",
+    "symbol": "+",
+    "color": "0068ce",
+    "end": "31ecca"
+  },
+  "pattern": {
+    "name": "Next Up",
+    "ar": "الرقم الناقص",
+    "category": "numbers",
+    "description": "اكتشف القاعدة وابحث عن الرقم التالي في السلسلة.",
+    "english": "Spot the hidden rule and complete the sequence.",
+    "symbol": "123",
+    "color": "4c41c4",
+    "end": "ff8991"
+  },
+  "memory": {
+    "name": "Echo Tiles",
+    "ar": "صدى الذاكرة",
+    "category": "memory",
+    "description": "راقب الأضواء ثم كرّرها بالترتيب نفسه.",
+    "english": "Watch the lights and repeat their sequence.",
+    "symbol": "✦",
+    "color": "ae3ae0",
+    "end": "5ad6ff"
+  },
+  "odd": {
+    "name": "Odd Dot",
+    "ar": "عين الصقر",
+    "category": "memory",
+    "description": "جد الرمز المختلف بين الأشكال، تزداد الشبكة صعوبةً كل مرة.",
+    "english": "Find the odd shape as the grid gets trickier.",
+    "symbol": "◆",
+    "color": "017685",
+    "end": "a4ea5c"
+  },
+  "ink": {
+    "name": "Ink Shift",
+    "ar": "خدعة الألوان",
+    "category": "puzzle",
+    "description": "ركّز على لون الحبر وتجاهل معنى الكلمة.",
+    "english": "Match the ink color and ignore the meaning of the word.",
+    "symbol": "✹",
+    "color": "ea3c79",
+    "end": "ffb121"
+  }
+}

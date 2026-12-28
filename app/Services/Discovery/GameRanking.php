@@ -16,6 +16,15 @@ class GameRanking
             ->leftJoinSub($this->activity(), 'activity', 'activity.game_id', '=', 'games.id')
             ->selectRaw('COALESCE(activity.audience, 0) AS players_24h');
 
+        if ($mode === 'recent') {
+            return $query->join('game_players as mine', fn ($join) => $join
+                ->on('mine.game_id', '=', 'games.id')->where('mine.user_id', $user->id))
+                ->whereNotNull('mine.last_played_at')
+                ->orderByDesc('mine.last_played_at')->orderByDesc('games.id');
+        }
+        if ($mode === 'originals') {
+            $query->originals();
+        }
         if ($mode === 'everyone') {
             return $query->where('activity.audience', '>', 0)
                 ->orderByDesc('players_24h')->orderByDesc('games.id');
@@ -47,6 +56,8 @@ class GameRanking
                 - CASE WHEN mine.last_played_at >= ? THEN 30 ELSE 0 END';
         }
 
+        $score .= " + CASE WHEN games.catalog_key LIKE 'original-%' THEN 3 ELSE 0 END";
+
         return $query->orderByRaw("($score) DESC", $user ? [now()->subHours(4)] : [])
             ->orderByDesc('games.published_at')->orderByDesc('games.id');
     }
@@ -68,7 +79,7 @@ class GameRanking
     {
         $today = now()->subDay();
 
-        return DB::table('play_sessions')->where('finished_at', '>=', now()->subDays(2))
+        return DB::table('play_sessions')->where('seconds', '>', 0)->where('finished_at', '>=', now()->subDays(2))
             ->groupBy('game_id')->select('game_id')
             ->selectRaw('COUNT(DISTINCT CASE WHEN finished_at >= ? THEN user_id END) AS audience', [$today])
             ->selectRaw('COUNT(DISTINCT CASE WHEN finished_at < ? THEN user_id END) AS previous', [$today])

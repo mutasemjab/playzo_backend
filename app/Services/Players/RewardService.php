@@ -24,6 +24,10 @@ class RewardService
         if ($session->score !== null && $session->score >= $game->target_score) {
             $title = $game->category->slug === 'racing' ? 'Speed Demon' : null;
             $earned[] = $this->grant($user, 'master:'.$game->id, 50, 10, $title);
+            if ($game->originalSlug() && DailyQuest::progress($user) === DailyQuest::TARGET) {
+                $earned[] = $this->grant($user, 'daily-originals:'.today()->toDateString(), 40, 8);
+                $earned[] = $this->grant($user, 'mind-sprinter', 0, 0, 'Mind Sprinter');
+            }
         }
 
         $challenge = $session->challenge;

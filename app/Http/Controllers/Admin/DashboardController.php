@@ -17,7 +17,7 @@ class DashboardController extends Controller
                 'published' => Game::published()->count(),
                 'pending' => Game::where('status', 'pending')->count(),
                 'players' => User::count(),
-                'plays_today' => PlaySession::where('finished_at', '>=', today())->count(),
+                'plays_today' => PlaySession::where('seconds', '>', 0)->where('finished_at', '>=', today())->count(),
             ],
             'trending' => $ranking->ranked(null, 'trending')->limit(8)->get(),
         ]);

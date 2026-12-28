@@ -472,6 +472,56 @@
               ]
             }
           }
+        },
+        {
+          "name": "My recent games",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "lang",
+                "value": "ar"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/recent",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "recent"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Playzo Originals",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "lang",
+                "value": "ar"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/originals",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "originals"
+              ]
+            }
+          }
         }
       ]
     },
@@ -531,6 +581,46 @@
               }
             }
           ]
+        },
+        {
+          "name": "Pulse every 15 seconds",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "lang",
+                "value": "ar"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/sessions/{{sessionId}}/pulse",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "sessions",
+                "{{sessionId}}",
+                "pulse"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"leave\":false}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
         },
         {
           "name": "Finish a casual round",
