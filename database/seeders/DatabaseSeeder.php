@@ -20,5 +20,6 @@ class DatabaseSeeder extends Seeder
         ] as $slug => [$name, $arabic]) {
             Category::firstOrCreate(['slug' => $slug], ['name' => $name, 'name_ar' => $arabic]);
         }
+        $this->call(DemoGameSeeder::class);
     }
 }
