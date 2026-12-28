@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\EmployeeController;
 use App\Http\Controllers\Admin\GameController;
 use App\Http\Controllers\Admin\LoginController;
+use App\Http\Controllers\Admin\NoticeController;
 use App\Http\Controllers\Admin\PlayerController;
 use App\Http\Controllers\Admin\RoleController;
 use App\Http\Middleware\AdminLocale;
@@ -21,6 +22,12 @@ Route::prefix('admin')->name('admin.')->middleware(AdminLocale::class)->group(fu
         Route::get('profile/{id}', [LoginController::class, 'editlogin'])->name('login.edit');
         Route::post('profile/{id}', [LoginController::class, 'updatelogin'])->name('login.update');
 
+        Route::middleware('can:manage-notifications')->prefix('notifications')->name('notifications.')->group(function () {
+            Route::get('/', [NoticeController::class, 'index'])->name('index');
+            Route::post('/', [NoticeController::class, 'store'])->middleware('throttle:12,1,notices')->name('store');
+            Route::put('schedule', [NoticeController::class, 'schedule'])->name('schedule');
+            Route::delete('{notice}', [NoticeController::class, 'cancel'])->name('cancel');
+        });
         Route::middleware('can:view-players')->group(function () {
             Route::get('players', [PlayerController::class, 'index'])->name('players.index');
             Route::get('players/{player}', [PlayerController::class, 'show'])->whereNumber('player')->name('players.show');

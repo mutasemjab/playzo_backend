@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\AccountController;
 use App\Http\Controllers\Api\CompetitionController;
 use App\Http\Controllers\Api\DeveloperController;
 use App\Http\Controllers\Api\DiscoveryController;
+use App\Http\Controllers\Api\NoticeController;
 use App\Http\Controllers\Api\PlayController;
 use App\Http\Controllers\Api\ShareController;
 use App\Http\Controllers\Api\VerificationController;
@@ -25,6 +26,10 @@ Route::prefix('v1')->group(function () {
     Route::get('shares/{code}', [ShareController::class, 'show']);
 
     Route::middleware('auth:sanctum')->group(function () {
+        Route::put('me/push-device', [NoticeController::class, 'subscribe'])->middleware('throttle:12,1,device');
+        Route::delete('me/push-device', [NoticeController::class, 'unsubscribe']);
+        Route::get('notifications', [NoticeController::class, 'index']);
+        Route::put('notifications/{notice}/read', [NoticeController::class, 'read'])->whereNumber('notice');
         Route::get('me', [AccountController::class, 'show']);
         Route::patch('me', [AccountController::class, 'update']);
         Route::post('logout', [AccountController::class, 'logout']);

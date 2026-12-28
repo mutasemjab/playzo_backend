@@ -1,6 +1,10 @@
 <?php
 
 return [
+    'firebase' => [
+        'project_id' => env('FIREBASE_PROJECT_ID', 'playzo-6646a'),
+        'credentials' => env('FIREBASE_CREDENTIALS'),
+    ],
 
     /*
     |--------------------------------------------------------------------------

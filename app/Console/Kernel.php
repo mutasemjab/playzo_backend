@@ -9,6 +9,9 @@ class Kernel extends ConsoleKernel
 {
     protected function schedule(Schedule $schedule): void
     {
+        $schedule->command('playzo:notifications')->everyMinute()->withoutOverlapping(5);
+        $schedule->call(fn () => \App\Models\Notice::where('expires_at', '<', now()->subDays(60))->delete())
+            ->name('playzo:expire-notices')->dailyAt('03:15');
         $schedule->call(fn () => \Illuminate\Support\Facades\DB::table('email_checks')
             ->where('expires_at', '<', now())->delete())->hourly();
         $schedule->command('playzo:rotate')->daily();

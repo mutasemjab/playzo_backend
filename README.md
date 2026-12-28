@@ -2,6 +2,7 @@
 
 منصة ألعاب HTML5 على Laravel 9. فيها مشغّل ويب يدعم السحب، ولوحة إدارة بالعربية والإنجليزية، وواجهة JSON للموبايل. تطبيق Android أو iOS الأصلي خارج هذا المستودع.
 
+- [تفعيل Firebase والإشعارات الدورية](docs/notifications.md)
 - [دليل الربط والأمثلة](docs/mobile-api.md)
 - [مجموعة Postman](docs/Playzo.postman_collection.json)
 - [فحص التحديث وتجهيز المتاجر](docs/store-review.md)

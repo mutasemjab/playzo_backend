@@ -31,6 +31,13 @@
                 </li>
                 @endforeach
             @endcan
+            @can('manage-notifications')
+                <li class="nav-item">
+                    <a href="{{ route('admin.notifications.index') }}" class="nav-link {{ request()->routeIs('admin.notifications.*') ? 'active' : '' }}">
+                        <i class="nav-icon bi bi-bell"></i><span>{{ __('notices.heading') }}</span>
+                    </a>
+                </li>
+            @endcan
             @can('manage-games')
                 <li class="nav-item">
                     <a href="{{ route('admin.originals') }}" class="nav-link {{ request()->routeIs('admin.originals') ? 'active' : '' }}">

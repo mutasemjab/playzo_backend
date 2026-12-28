@@ -21,3 +21,10 @@ json/byanki-befdf7627767.json
 !/storage/framework/views/.gitignore
 /storage/app/public/covers/
 /error_log
+**/*firebase-adminsdk*.json
+**/*firebase*.json
+**/playzo-6646a-*.json
+**/google-services.json
+**/GoogleService-Info.plist
+/storage/app/private/
+/json/

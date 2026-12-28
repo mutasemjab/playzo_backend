@@ -4,6 +4,11 @@
 @include('admin.players.style')
 <div class="d-flex align-items-center flex-wrap gap-3 mb-3">
     <h2 class="m-0">{{ __($player ? 'activity.title' : 'activity.insights') }}</h2>
+    @if($player)
+        @can('manage-notifications')
+            <a class="btn btn-primary" href="{{ route('admin.notifications.index',['player'=>$player->id]) }}"><i class="bi bi-bell"></i> {{ __('notices.toPlayer') }}</a>
+        @endcan
+    @endif
     <a class="btn btn-outline-primary ms-auto" href="{{ route('admin.players.index') }}">{{ __('activity.players') }}</a>
 </div>
 @if($player)
