@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'reports' => 'Player reports',
+    'reported' => 'Reported player',
+    'last_report' => 'Latest report',
     'players' => 'Registered players',
     'insights' => 'Game insights',
     'originals' => 'Our games',

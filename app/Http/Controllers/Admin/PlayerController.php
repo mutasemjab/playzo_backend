@@ -7,6 +7,7 @@ use App\Models\Category;
 use App\Models\User;
 use App\Services\Players\ActivityReport;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class PlayerController extends Controller
 {
@@ -24,6 +25,16 @@ class PlayerController extends Controller
         return response()->view('admin.players.index', [
             'players' => $this->report->players($data['search'] ?? null, $data['country'] ?? null),
         ])->header('Cache-Control', 'private, no-store');
+    }
+
+    public function reports()
+    {
+        $reports = DB::table('player_reports as r')->join('users as u', 'u.id', '=', 'r.reported_id')
+            ->groupBy('u.id', 'u.name')->select('u.id', 'u.name')
+            ->selectRaw('COUNT(*) AS total, MAX(r.created_at) AS latest')
+            ->orderByDesc('latest')->paginate(25);
+
+        return response()->view('admin.players.reports', compact('reports'))->header('Cache-Control', 'private, no-store');
     }
 
     public function insights(Request $request)

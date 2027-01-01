@@ -14,6 +14,8 @@ class Kernel extends ConsoleKernel
             ->name('playzo:expire-notices')->dailyAt('03:15');
         $schedule->call(fn () => \Illuminate\Support\Facades\DB::table('email_checks')
             ->where('expires_at', '<', now())->delete())->hourly();
+        $schedule->call(fn () => \App\Models\Watch::where('created_at', '<', now()->subDay())->delete())
+            ->name('playzo:expire-watches')->hourly();
         $schedule->command('playzo:rotate')->daily();
         $schedule->call(fn () => app(\App\Services\Competition\SessionTracker::class)->expire())
             ->name('playzo:expire-sessions')->everyTenMinutes()->withoutOverlapping(10);

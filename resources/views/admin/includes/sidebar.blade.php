@@ -23,9 +23,9 @@
 
         <ul>
             @can('view-players')
-                @foreach(['players' => 'people', 'insights' => 'bar-chart'] as $tab => $icon)
+                @foreach(['players' => 'people', 'insights' => 'bar-chart', 'reports' => 'flag'] as $tab => $icon)
                 <li class="nav-item">
-                    <a href="{{ route($tab === 'players' ? 'admin.players.index' : 'admin.insights') }}" class="nav-link {{ request()->routeIs('admin.'.$tab.'*') ? 'active' : '' }}">
+                    <a href="{{ route($tab === 'players' ? 'admin.players.index' : 'admin.'.$tab) }}" class="nav-link {{ request()->routeIs('admin.'.$tab.'*') ? 'active' : '' }}">
                         <i class="nav-icon bi bi-{{ $icon }}"></i><span>{{ __('activity.'.$tab) }}</span>
                     </a>
                 </li>

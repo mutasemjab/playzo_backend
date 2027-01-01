@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\NoticeController;
 use App\Http\Controllers\Api\PlayController;
 use App\Http\Controllers\Api\ShareController;
 use App\Http\Controllers\Api\VerificationController;
+use App\Http\Controllers\Api\WatchController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function () {
@@ -17,6 +18,8 @@ Route::prefix('v1')->group(function () {
     Route::post('register', [AccountController::class, 'register'])->middleware('throttle:6,1,register');
     Route::post('login', [AccountController::class, 'login'])->middleware('throttle:6,1,login');
     Route::get('categories', [DiscoveryController::class, 'categories']);
+    // The reel sends the games it already showed, which can outgrow a URL.
+    Route::post('feed', [DiscoveryController::class, 'feed'])->defaults('mode', 'feed');
     foreach (['feed', 'trending', 'everyone', 'originals'] as $mode) {
         Route::get($mode, [DiscoveryController::class, 'feed'])->defaults('mode', $mode);
     }
@@ -39,6 +42,10 @@ Route::prefix('v1')->group(function () {
         Route::post('games/{game}/sessions', [PlayController::class, 'start']);
         Route::post('sessions/{session}/pulse', [PlayController::class, 'pulse'])->whereUuid('session');
         Route::post('sessions/{session}/finish', [PlayController::class, 'finish'])->whereUuid('session');
+        Route::get('live', [WatchController::class, 'index']);
+        Route::post('live/{player}', [WatchController::class, 'store'])->whereNumber('player')->middleware('throttle:10,1,watch');
+        Route::get('watches/{watch}', [WatchController::class, 'show'])->whereUuid('watch');
+        Route::put('watches/{watch}', [WatchController::class, 'update'])->whereUuid('watch');
         Route::post('games/{game}/shares', [ShareController::class, 'store'])->middleware('throttle:12,1');
 
         Route::prefix('developer/games')->group(function () {

@@ -5,6 +5,12 @@
     <h2>{{ __($originals ? 'activity.originals' : 'playzo.games') }}</h2>
     <a href="{{ route('admin.games.create') }}" class="btn btn-primary">+ {{ __('playzo.add') }}</a>
 </div>
+<form action="{{ route('admin.entry-mode') }}" method="post"
+      class="alert alert-{{ $entryMode ? 'warning' : 'light' }} border d-flex flex-wrap align-items-center justify-content-between gap-3">
+    @csrf @method('PUT')
+    <div><strong>{{ __('playzo.entry_mode') }}: {{ __('playzo.'.($entryMode ? 'on' : 'off')) }}</strong><br>{{ __('playzo.entry_mode_hint') }}</div>
+    <button name="on" value="{{ $entryMode ? 0 : 1 }}" class="btn btn-{{ $entryMode ? 'dark' : 'primary' }}">{{ __('playzo.'.($entryMode ? 'turn_off' : 'turn_on')) }}</button>
+</form>
 <form class="d-flex gap-2 mb-3">
     <input type="search" name="search" value="{{ request('search') }}" class="form-control" placeholder="{{ __('messages.Search') }}">
     <div style="min-width:140px">

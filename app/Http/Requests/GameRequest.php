@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Validation\Rule;
 
 class GameRequest extends FormRequest
@@ -39,5 +40,39 @@ class GameRequest extends FormRequest
         }
 
         return $rules;
+    }
+
+    public function withValidator($validator): void
+    {
+        $validator->after(function ($validator) {
+            $url = $this->input('url');
+            // Only staff trigger a request to an outside address, and only for a new one.
+            if (! $this->routeIs('admin.*') || $validator->errors()->isNotEmpty() || $url === $this->route('game')?->url) {
+                return;
+            }
+            if ($this->refusesFrames($url)) {
+                $validator->errors()->add('url', __('playzo.not_embeddable', ['host' => parse_url($url, PHP_URL_HOST)]));
+            }
+        });
+    }
+
+    /** Sites that answer with an error or not at all stay allowed, since some refuse servers only. */
+    private function refusesFrames(string $url): bool
+    {
+        try {
+            $response = Http::timeout(8)->withOptions(['stream' => true])
+                ->withHeaders(['User-Agent' => 'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/140 Mobile Safari/537.36'])
+                ->get($url);
+        } catch (\Throwable) {
+            return false;
+        }
+        // Browsers ignore X-Frame-Options when frame-ancestors is present.
+        if (preg_match('/frame-ancestors([^;,]*)/i', $response->header('Content-Security-Policy'), $match)) {
+            $allowed = preg_split('/\s+/', strtolower(trim($match[1])));
+
+            return ! array_intersect(['*', 'https:', 'https://*', strtolower(url('/')), parse_url(url('/'), PHP_URL_HOST)], $allowed);
+        }
+
+        return (bool) preg_match('/deny|sameorigin/i', $response->header('X-Frame-Options'));
     }
 }

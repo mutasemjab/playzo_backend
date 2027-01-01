@@ -14,11 +14,16 @@ class PlaySession extends Model
 
     protected $guarded = [];
 
-    protected $casts = ['started_at' => 'datetime', 'last_pulse_at' => 'datetime', 'finished_at' => 'datetime', 'verified' => 'boolean'];
+    protected $casts = ['started_at' => 'datetime', 'last_pulse_at' => 'datetime', 'finished_at' => 'datetime', 'verified' => 'boolean', 'live' => 'boolean'];
 
     public function challenge()
     {
         return $this->belongsTo(Challenge::class);
+    }
+
+    public function user()
+    {
+        return $this->belongsTo(User::class);
     }
 
     public function game()

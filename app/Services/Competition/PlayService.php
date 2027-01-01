@@ -17,9 +17,9 @@ class PlayService
     {
     }
 
-    public function start(User $user, Game $game, ?int $challengeId, ?string $code): array
+    public function start(User $user, Game $game, ?int $challengeId, ?string $code, bool $live = false): array
     {
-        return DB::transaction(function () use ($user, $game, $challengeId, $code) {
+        return DB::transaction(function () use ($user, $game, $challengeId, $code, $live) {
             $user = $this->profile->visit(User::lockForUpdate()->findOrFail($user->id));
             $game = Game::published()->findOrFail($game->id);
             abort_if($challengeId && $game->isExternalEmbed(), 422);
@@ -41,6 +41,7 @@ class PlayService
                 'user_id' => $user->id,
                 'challenge_id' => $challenge?->id,
                 'country' => $user->country,
+                'live' => $live,
                 'started_at' => now()->startOfSecond(),
             ]);
             $deadline = $session->started_at->copy()->addSeconds($challenge?->time_limit ?? config('playzo.max_session_seconds'));

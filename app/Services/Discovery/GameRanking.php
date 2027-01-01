@@ -10,7 +10,8 @@ use Illuminate\Support\Facades\DB;
 
 class GameRanking
 {
-    public function ranked(?User $user, string $mode = 'feed'): Builder
+    /** @param int[]|null $seen Games this device already showed. Null keeps the fixed order. */
+    public function ranked(?User $user, string $mode = 'feed', ?array $seen = null): Builder
     {
         $query = Game::query()->select('games.*')->cards($user)
             ->leftJoinSub($this->activity(), 'activity', 'activity.game_id', '=', 'games.id')
@@ -57,6 +58,16 @@ class GameRanking
         }
 
         $score .= " + CASE WHEN games.catalog_key LIKE 'original-%' THEN 3 ELSE 0 END";
+
+        if ($seen !== null) {
+            // New games first, then ones played elsewhere, then the ones this device showed.
+            $level = 'CASE '.($seen ? 'WHEN games.id IN ('.implode(',', array_map('intval', $seen)).') THEN 2 ' : '')
+                .($user ? 'WHEN mine.last_played_at IS NOT NULL THEN 1 ' : 'WHEN 1 = 0 THEN 1 ').'ELSE 0 END';
+            $query->orderByRaw($level);
+            // Chance outweighs the score, so taste only tilts the order.
+            $random = DB::connection()->getDriverName() === 'sqlite' ? 'ABS(RANDOM() % 1000) / 1000.0' : 'RAND()';
+            $score .= " + 120 * $random";
+        }
 
         return $query->orderByRaw("($score) DESC", $user ? [now()->subHours(4)] : [])
             ->orderByDesc('games.published_at')->orderByDesc('games.id');

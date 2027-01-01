@@ -8,7 +8,7 @@ class GamePlayer extends Model
 {
     public $timestamps = false;
 
-    protected $fillable = ['user_id', 'game_id', 'favorite', 'rating', 'progress'];
+    protected $fillable = ['user_id', 'game_id', 'favorite', 'liked', 'rating', 'progress'];
 
-    protected $casts = ['favorite' => 'boolean', 'progress' => 'array'];
+    protected $casts = ['favorite' => 'boolean', 'liked' => 'boolean', 'progress' => 'array'];
 }

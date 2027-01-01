@@ -8,6 +8,7 @@ use App\Models\Category;
 use App\Models\Game;
 use App\Services\Catalog\GamePublisher;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class GameController extends Controller
 {
@@ -21,7 +22,17 @@ class GameController extends Controller
             ->when($request->status, fn ($q, $status) => $q->where('status', $status))
             ->latest('id')->paginate(20)->withQueryString();
 
-        return view('admin.games.index', compact('games', 'originals'));
+        $entryMode = DB::table('catalog_settings')->where('entry_mode', true)->exists();
+
+        return view('admin.games.index', compact('games', 'originals', 'entryMode'));
+    }
+
+    public function entryMode(Request $request)
+    {
+        $data = $request->validate(['on' => 'required|boolean']);
+        DB::table('catalog_settings')->updateOrInsert(['id' => 1], ['entry_mode' => $data['on']]);
+
+        return back()->with('success', __('playzo.saved'));
     }
 
     public function create()

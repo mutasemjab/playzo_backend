@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Admin;
+use App\Services\Catalog\GameFeed;
 use App\Services\Competition\Rotation;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Hash;
@@ -28,3 +29,14 @@ Artisan::command('playzo:admin {username}', function () {
     $admin->save();
     $this->info('Playzo admin created.');
 })->purpose('Create a Playzo administrator');
+
+Artisan::command('playzo:import-games {source : gamepix or gamemonetize} {--limit=200} {--review : Import as pending}', function (GameFeed $feed) {
+    $source = $this->argument('source');
+    if (! in_array($source, ['gamepix', 'gamemonetize'], true)) {
+        $this->error('Unknown source. Use gamepix or gamemonetize.');
+
+        return 1;
+    }
+    $result = $feed->import($source, max(1, (int) $this->option('limit')), $this->option('review') ? 'pending' : 'published');
+    $this->info("Added {$result['added']} games. Skipped {$result['skipped']}.");
+})->purpose('Add new games from a hosted game provider. Existing games are never changed');

@@ -7,6 +7,7 @@ use App\Models\Notice;
 use App\Models\PushDevice;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 
 class NoticeController extends Controller
 {
@@ -15,7 +16,7 @@ class NoticeController extends Controller
         $input = $request->validate([
             'fid' => ['required', 'string', 'regex:/^[A-Za-z0-9_-]{22}$/D'],
             'platform' => 'required|in:android,ios',
-            'locale' => 'required|in:en,ar',
+            'locale' => ['required', Rule::in(config('playzo.languages'))],
             'reminders' => 'required|boolean',
         ]);
         $user = $request->user();

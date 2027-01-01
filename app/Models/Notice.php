@@ -14,7 +14,7 @@ class Notice extends Model
 
     public function copyFor(string $locale): array
     {
-        if ($locale === 'en' && $this->title_en && $this->body_en) {
+        if ($locale !== 'ar' && $this->title_en && $this->body_en) {
             return ['title' => $this->title_en, 'body' => $this->body_en];
         }
 

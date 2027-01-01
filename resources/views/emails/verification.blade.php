@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="{{ app()->getLocale() }}" dir="{{ app()->isLocale('ar') ? 'rtl' : 'ltr' }}">
+<html lang="{{ app()->getLocale() }}" dir="{{ in_array(app()->getLocale(), ['ar', 'ur'], true) ? 'rtl' : 'ltr' }}">
 <body style="font-family:Arial,sans-serif;background:#f1f1f7;padding:28px;">
 <div style="max-width:440px;margin:auto;background:#11121b;border-radius:22px;padding:30px;color:#fff;">
     <b style="font-size:26px;color:#c2fc58" dir="ltr">Playzo</b>

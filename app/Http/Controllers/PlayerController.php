@@ -34,12 +34,15 @@ class PlayerController extends Controller
     public function original(string $game)
     {
         abort_unless(\App\Models\Game::published()->originals()->where('url', 'originals/'.$game)->exists(), 404);
-        $lang = request('lang') === 'en' ? 'en' : 'ar';
+        $lang = in_array(request('lang'), config('playzo.languages'), true) ? request('lang') : 'ar';
         $html = strtr(file_get_contents(base_path('assets/playzo/originals/game.html')), [
             '__GAME__' => $game, '__LANG__' => $lang,
             '__ASSETS__' => asset('assets/playzo/originals'),
         ]);
-        $html = str_replace(['.js"', '.css"'], ['.js?v=3"', '.css?v=3"'], $html);
+        if (in_array($lang, ['ar', 'en'], true)) {
+            $html = str_replace('<script src="'.asset('assets/playzo/originals').'/words/'.$lang.'.js"></script>', '', $html);
+        }
+        $html = str_replace(['.js"', '.css"'], ['.js?v=4"', '.css?v=4"'], $html);
         $ancestors = app()->environment('local') ? "'self' http://localhost:* http://127.0.0.1:*" : "'self'";
 
         return response($html)->header('Content-Security-Policy', "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; frame-ancestors $ancestors");

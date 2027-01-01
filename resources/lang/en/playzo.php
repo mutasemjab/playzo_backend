@@ -46,4 +46,11 @@ return [
     'current' => 'Current password',
     'repeat' => 'Confirm password',
     'open' => 'Open Playzo',
+    'entry_mode' => 'Data entry mode',
+    'on' => 'On',
+    'off' => 'Off',
+    'turn_on' => 'Turn on',
+    'turn_off' => 'Turn off',
+    'entry_mode_hint' => 'The newest published game appears first in For you, for every player. Turn it off when you finish so the random order returns.',
+    'not_embeddable' => 'This site (:host) does not let other apps run its games, so players would see a black screen. Use an embed link from a site that allows it.',
 ];

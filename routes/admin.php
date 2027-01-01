@@ -31,12 +31,14 @@ Route::prefix('admin')->name('admin.')->middleware(AdminLocale::class)->group(fu
         Route::middleware('can:view-players')->group(function () {
             Route::get('players', [PlayerController::class, 'index'])->name('players.index');
             Route::get('players/{player}', [PlayerController::class, 'show'])->whereNumber('player')->name('players.show');
+            Route::get('reports', [PlayerController::class, 'reports'])->name('reports');
             Route::get('insights', [PlayerController::class, 'insights'])->name('insights');
         });
 
         Route::middleware('can:manage-games')->group(function () {
             Route::get('originals', [GameController::class, 'index'])->name('originals');
             Route::resource('games', GameController::class)->except('show', 'destroy');
+            Route::put('entry-mode', [GameController::class, 'entryMode'])->name('entry-mode');
             Route::post('categories', [GameController::class, 'category'])->name('categories.store');
         });
         Route::middleware('can:manage-challenges')->group(function () {

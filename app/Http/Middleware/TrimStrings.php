@@ -15,5 +15,8 @@ class TrimStrings extends Middleware
         'current_password',
         'password',
         'password_confirmation',
+        // WebRTC descriptions are invalid without their final line break.
+        'offer',
+        'answer',
     ];
 }

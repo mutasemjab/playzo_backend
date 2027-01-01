@@ -10,7 +10,8 @@ class SetLocale
     public function handle(Request $request, Closure $next)
     {
         $request->headers->set('Accept', 'application/json');
-        app()->setLocale($request->header('lang') === 'ar' ? 'ar' : 'en');
+        $lang = $request->header('lang');
+        app()->setLocale(in_array($lang, config('playzo.languages'), true) ? $lang : 'en');
 
         return $next($request)->header('Cache-Control', 'private, no-store');
     }
