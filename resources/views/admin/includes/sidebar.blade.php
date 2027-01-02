@@ -44,6 +44,11 @@
                         <i class="nav-icon bi bi-stars"></i><span>{{ __('activity.originals') }}</span>
                     </a>
                 </li>
+                <li class="nav-item">
+                    <a href="{{ route('admin.game-sites') }}" class="nav-link {{ request()->routeIs('admin.game-sites') ? 'active' : '' }}">
+                        <i class="nav-icon bi bi-globe"></i><span>{{ __('sites.heading') }}</span>
+                    </a>
+                </li>
             @endcan
             @foreach(['games' => 'controller', 'challenges' => 'trophy'] as $key => $icon)
                 @can('manage-'.$key)

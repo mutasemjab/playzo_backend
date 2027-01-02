@@ -38,6 +38,7 @@ Route::prefix('admin')->name('admin.')->middleware(AdminLocale::class)->group(fu
         Route::middleware('can:manage-games')->group(function () {
             Route::get('originals', [GameController::class, 'index'])->name('originals');
             Route::resource('games', GameController::class)->except('show', 'destroy');
+            Route::view('game-sites', 'admin.games.sites')->name('game-sites');
             Route::put('entry-mode', [GameController::class, 'entryMode'])->name('entry-mode');
             Route::post('categories', [GameController::class, 'category'])->name('categories.store');
         });

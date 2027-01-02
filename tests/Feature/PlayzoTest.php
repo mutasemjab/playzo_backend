@@ -66,8 +66,9 @@ class PlayzoTest extends TestCase
     public function test_admin_can_publish_archive_and_moderate_games(): void
     {
         $this->actingAs($this->admin(false), 'admin')->post('/admin/games', $this->submission())->assertForbidden();
+        $this->get('/admin/game-sites')->assertForbidden();
         $this->actingAs($this->admin(), 'admin');
-        foreach (['', '/games', '/games/create', '/challenges', '/games/'.$this->game->id.'/edit'] as $path) {
+        foreach (['', '/games', '/games/create', '/game-sites', '/challenges', '/games/'.$this->game->id.'/edit'] as $path) {
             $this->get('/admin'.$path)->assertOk();
         }
         $this->post('/admin/games', $this->submission())->assertSessionHasNoErrors()->assertRedirect();
